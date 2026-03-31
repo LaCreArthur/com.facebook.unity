@@ -28,21 +28,19 @@ namespace Facebook.Unity.Editor
             if (!File.Exists(MANIFEST_PATH)) return;
 
             // -----------------------------------------------------------
-            // DETECT UNITY VERSION & DEFINE TARGETS
+            // DETECT ACTIVITY CLASS FROM PLAYER SETTINGS
             // -----------------------------------------------------------
-            
-            // Unity 2023.1+ changed the default activity to GameActivity.
-            // Unity 2022.3 and older use the classic UnityPlayerActivity.
-#if UNITY_2023_1_OR_NEWER
-            string targetActivityName = "com.unity3d.player.UnityPlayerGameActivity";
-            string targetTheme = "@style/BaseUnityGameActivityTheme";
-            bool requiresLibName = true;
-#else
-            string targetActivityName = "com.unity3d.player.UnityPlayerActivity";
-            // Old Unity uses the standard Android full screen theme
-            string targetTheme = "@android:style/Theme.NoTitleBar.Fullscreen"; 
-            bool requiresLibName = false;
-#endif
+
+            // Read the actual androidApplicationEntry bitmask from PlayerSettings
+            // instead of using compile-time #if checks. This handles upgraded projects
+            // where Unity version suggests GameActivity but the project still uses Activity.
+            // Bitmask: 1 = Activity (legacy), 2 = GameActivity, 3 = both.
+            string targetActivityName = GetExpectedMainActivity();
+            bool isGameActivity = targetActivityName == "com.unity3d.player.UnityPlayerGameActivity";
+            string targetTheme = isGameActivity
+                ? "@style/BaseUnityGameActivityTheme"
+                : "@android:style/Theme.NoTitleBar.Fullscreen";
+            bool requiresLibName = isGameActivity;
 
             try
             {
@@ -131,6 +129,29 @@ namespace Facebook.Unity.Editor
             {
                 Debug.LogError($"[Facebook SDK UPM] Failed to sanitize manifest: {e.Message}");
             }
+        }
+
+        /// <summary>
+        ///     Read the actual Application Entry Point from PlayerSettings.
+        ///     Uses the serialized androidApplicationEntry bitmask (1=Activity, 2=GameActivity, 3=both).
+        ///     Falls back to legacy UnityPlayerActivity if the property doesn't exist (Unity 2022).
+        /// </summary>
+        private static string GetExpectedMainActivity()
+        {
+            try
+            {
+                var settings = Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings");
+                var so = new SerializedObject(settings);
+                var prop = so.FindProperty("androidApplicationEntry");
+                if (prop != null && (prop.intValue & 2) != 0)
+                    return "com.unity3d.player.UnityPlayerGameActivity";
+            }
+            catch (System.Exception)
+            {
+                // Property may not exist on very old Unity versions
+            }
+
+            return "com.unity3d.player.UnityPlayerActivity";
         }
     }
 }

@@ -1,9 +1,9 @@
-# Facebook SDK for Unity (UPM Fork) v18.0.0
+# Facebook SDK for Unity (UPM Fork) v19.0.1
 
 [![GitHub stars](https://img.shields.io/github/stars/LaCreArthur/facebook-unity-sdk-upm?style=social)](https://github.com/LaCreArthur/facebook-unity-sdk-upm/stargazers)
 [![openupm](https://img.shields.io/npm/v/com.lacrearthur.facebook-sdk-for-unity?label=openupm&registry_uri=https://package.openupm.com)](https://openupm.com/packages/com.lacrearthur.facebook-sdk-for-unity/)
 
-A **fixed and modernized** UPM-compatible fork of the official [Meta Facebook SDK for Unity v18.0.0](https://developers.facebook.com/docs/unity/downloads).
+A **fixed and modernized** UPM-compatible fork of the official [Meta Facebook SDK for Unity v19.0.1](https://developers.facebook.com/docs/unity/downloads).
 
 This package solves the "Manifest Merger" and "GameActivity" crashes that plague the official SDK. It includes a **Smart Android Manifest Sanitizer** that automatically patches your build for Android 12+ (API 31) and properly handles the transition between Unity 2022 and Unity 6.
 
@@ -27,7 +27,7 @@ To maintain compatibility with the official Meta SDK while allowing for UPM-spec
 - **Unity 2022.3 LTS** (Uses legacy `UnityPlayerActivity`).
 - **Unity 6000.x+** (Uses modern `UnityPlayerGameActivity`).
 - Android SDK 34+ (Min API 21).
-- iOS 12+ (Xcode 15+).
+- iOS 15+. The Facebook iOS SDK is added to the exported Xcode project as a Swift package (`https://github.com/meta/facebook-ios-sdk`); Xcode resolves it on the first build.
 
 ## Installation
 
@@ -48,7 +48,7 @@ To maintain compatibility with the official Meta SDK while allowing for UPM-spec
      }
    ],
    "dependencies": {
-     "com.lacrearthur.facebook-sdk-for-unity": "18.0.0"
+     "com.lacrearthur.facebook-sdk-for-unity": "19.0.1"
    }
    ```
 
@@ -79,7 +79,7 @@ Full API: [Meta Docs](https://developers.facebook.com/docs/unity/).
 - **Key Hashes Error**: Generate via keytool | openssl (JDK/OpenSSL in PATH). Add to dashboard.
 - **Manifest Collision**: Force Resolve EDM; check custom manifest for FBUnityActivity launcher.
 - **No Events**: Clear app data on device; verify App ID (no "fb" prefix in manifest).
-- **iOS Pods Fail**: EDM > iOS Resolver > Install Pods.
+- **Two copies of the Facebook iOS SDK**: remove any `FBSDK` pods left in a Podfile from an older export; the build logs a warning when it finds them.
 - **UPM Import Hangs**: Delete Library/ > Refresh.
 
 ## License
